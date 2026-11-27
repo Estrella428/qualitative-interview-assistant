@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="社会质性研究访谈助手 · 免登录交互演示：整理访谈原话，生成分层访谈提纲。">
+<title>社会质性研究访谈助手 · 交互演示</title>
+<style>
+  :root{
+    --bg:#F7F7F5;--surface:#FFFFFF;--ink:#1B1B19;--muted:#6B6A65;
+    --line:#E3E1DA;--blue:#2563EB;--blue-soft:#EEF3FF;
+    --green:#15803D;--green-soft:#EAF5EE;--purple:#6D28D9;--purple-soft:#F3EEFF;
+    --amber:#B45309;--amber-soft:#FEF3E2;--radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.7;-webkit-font-smoothing:antialiased;}
+  a{color:var(--blue);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  .wrap{max-width:920px;margin:0 auto;padding:0 22px;}
+  header{padding:44px 0 28px;border-bottom:1px solid var(--line);}
+  .kicker{display:inline-block;font-size:11px;letter-spacing:.14em;color:var(--purple);
+    background:var(--purple-soft);padding:5px 11px;border-radius:100px;margin-bottom:14px;}
+  h1{font-size:29px;font-weight:650;margin:0 0 10px;letter-spacing:-.02em;}
+  header p{font-size:14px;color:var(--muted);margin:0;max-width:680px;}
+  .notice{background:var(--blue-soft);border:1px solid #C9DAFF;color:#1E40AF;
+    font-size:12.5px;padding:11px 14px;border-radius:8px;margin-top:16px;line-height:1.65;}
+  .flow{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--muted);}
+  .flow span{background:var(--surface);border:1px solid var(--line);border-radius:100px;padding:4px 11px;}
+  .tabs{display:flex;gap:8px;padding:24px 0 0;flex-wrap:wrap;}
+  .tab{font-family:inherit;font-size:14px;padding:9px 18px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);border-radius:9px;cursor:pointer;transition:.15s;}
+  .tab:hover{border-color:var(--blue);color:var(--blue);}
+  .tab.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .panel{display:none;padding:26px 0 0;}
+  .panel.active{display:block;}
+  .box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;}
+  .box h2{font-size:17px;font-weight:600;margin:0 0 6px;}
+  .box .desc{font-size:13px;color:var(--muted);margin:0 0 18px;}
+  label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px;}
+  .hint{font-size:11.5px;color:var(--muted);font-weight:400;margin-top:4px;}
+  input[type=text],textarea,select{width:100%;font-family:inherit;font-size:14px;
+    padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:#FEFEFD;
+    color:var(--ink);outline:none;}
+  textarea{min-height:160px;resize:vertical;line-height:1.75;}
+  input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blue);}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;}
+  button{font-family:inherit;font-size:14px;cursor:pointer;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);padding:9px 16px;border-radius:8px;transition:.15s;}
+  button:hover{border-color:var(--blue);color:var(--blue);}
+  button.primary{background:var(--blue);color:#fff;border-color:var(--blue);}
+  button.primary:hover{background:#1D4FD8;color:#fff;}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;}
+  .out{display:none;margin-top:24px;padding-top:22px;border-top:1px dashed var(--line);}
+  .out.show{display:block;}
+  .out-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+  .out-head strong{font-size:14px;}
+  .block{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px;}
+  .block h3{font-size:13px;font-weight:600;margin:0 0 10px;color:var(--blue);}
+  .block p{font-size:14px;margin:0;color:var(--ink);}
+  .block ul{margin:0;padding-left:18px;font-size:14px;}
+  .block li{margin-bottom:6px;}
+  .quote{font-size:13px;color:var(--muted);border-left:3px solid #C9DAFF;padding-left:12px;margin:8px 0;}
+  .tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:6px;
+    background:var(--green-soft);color:var(--green);margin:3px 4px 0 0;}
+  .qlayer{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--purple);
+    border-radius:0 10px 10px 0;padding:14px 18px;margin-bottom:12px;}
+  .qlayer h4{font-size:13px;font-weight:600;color:var(--purple);margin:0 0 8px;}
+  .qlayer ol{margin:0;padding-left:20px;font-size:14px;}
+  .qlayer li{margin-bottom:8px;}
+  .follow{font-size:12px;color:var(--muted);margin-top:4px;padding-left:4px;}
+  .reminder{background:var(--green-soft);border:1px solid #C6E6D2;border-radius:10px;
+    padding:16px 18px;font-size:13px;color:#14532D;margin-top:18px;}
+  .reminder h3{font-size:13px;font-weight:600;margin:0 0 8px;}
+  .method{margin:34px 0 0;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);padding:22px 24px;}
+  .method h2{font-size:16px;margin:0 0 12px;font-weight:600;}
+  .method ol{margin:0;padding-left:20px;font-size:13.5px;color:var(--muted);}
+  .method li{margin-bottom:8px;}
+  .method b{color:var(--ink);font-weight:600;}
+  .footer{padding:30px 0 60px;border-top:1px solid var(--line);margin-top:38px;
+    color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+  @media(max-width:600px){h1{font-size:23px;}.box{padding:18px;}.row{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="kicker">交互演示 · 无需登录</span>
+  <h1>社会质性研究访谈助手</h1>
+  <p>一个为质性研究设计的双模式工具：把受访者的口语原话整理成可分析的结构化笔记，或在研究设计阶段按漏斗结构生成访谈提纲与条件式追问。所有处理都在你的浏览器本地完成，不上传任何内容。</p>
+  <div class="notice">
+    说明：本页是<strong>交互演示版</strong>，用本地规则展示工具的核心逻辑与输出结构；完整版基于扣子平台构建，支持更灵活的对话式交互。
+    <a href="https://www.coze.cn/store/agent/7712864763323138111?bot_id=true" target="_blank" rel="noopener">查看完整版（扣子商店，需登录）↗</a>
+  </div>
+  <div class="flow">
+    <span>① 判断意图</span><span>② 确认研究场景</span><span>③ 结构化输出</span><span>④ 人工复核</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-p="a">模式 A · 整理访谈内容</button>
+  <button class="tab" data-p="b">模式 B · 设计访谈提纲</button>
+</div>
+
+<div class="panel active" id="p-a">
+  <div class="box">
+    <h2>把口语变成可分析的笔记</h2>
+    <p class="desc">粘贴一段受访者原话，工具会提取核心观点与逐字引文，标记认同线索和情绪线索，并给出下一步追问建议。</p>
+    <label for="a-input">受访者原话 <span class="hint">（建议 100 字以上，保留口语和停顿）</span></label>
+    <textarea id="a-input" placeholder="粘贴一段访谈记录，例如：我最开始是朋友拉我去的，当时觉得就是凑个热闹……"></textarea>
+    <div class="btn-row">
+      <button class="primary" id="a-run">整理这段话</button>
+      <button id="a-sample">载入示例</button>
+    </div>
+    <div class="out" id="a-out"></div>
+  </div>
+</div>
+
+<div class="panel" id="p-b">
+  <div class="box">
+    <h2>按漏斗结构生成访谈提纲</h2>
+    <p class="desc">先确认研究场景（主题、受访者类型、时长），再生成从暖场到收尾的五层问题链，每题附条件式追问。</p>
+    <div class="row">
+      <div>
+        <label for="b-topic">研究主题 <span class="hint">必填</span></label>
+        <input type="text" id="b-topic" placeholder="例如：大学生参与社区志愿服务的动机">
+      </div>
+      <div>
+        <label for="b-who">受访者类型</label>
+        <select id="b-who">
+          <option value="新手 / 刚接触者">新手 / 刚接触者</option>
+          <option value="有经验者" selected>有经验者</option>
+          <option value="深度参与者">深度参与者</option>
+          <option value="已退出者">已退出者</option>
+        </select>
+      </div>
+      <div>
+        <label for="b-time">访谈时长</label>
+        <select id="b-time">
+          <option value="30">30 分钟</option>
+          <option value="40" selected>40 分钟</option>
+          <option value="60">60 分钟</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="primary" id="b-run">生成访谈提纲</button>
+      <button id="b-sample">用示例填充</button>
+    </div>
+    <div class="out" id="b-out"></div>
+  </div>
+</div>
+
+<section class="method">
+  <h2>这个工具是怎么设计的</h2>
+  <ol>
+    <li><b>先判断意图，不直接出题。</b>分清对方要「整理已有访谈」还是「设计新的提纲」，避免把两类需求混在一起。</li>
+    <li><b>生成提纲前先确认场景。</b>同一组问题问新手和问深度参与者，效果完全不同；主题、受访者类型、时长缺一就追问。</li>
+    <li><b>五层漏斗结构。</b>暖场 → 行为事实 → 意义与认同 → 张力与深挖 → 收尾，先问可验证的事实，再问解释与情绪。</li>
+    <li><b>每题配条件式追问。</b>写成「如果回答是 X，可追问 Y」，让访谈者能顺着对方的回答走，而不是机械念稿。</li>
+    <li><b>机器初筛，人工复核。</b>关键词命中只是线索；反讽、自嘲、沉默都需要研究者结合语境判断。</li>
+  </ol>
+</section>
+
+<div class="footer">
+  <span>社会质性研究访谈助手 · 免登录交互演示</span>
+  <span>输入内容仅在本地运行，不存储、不上传</span>
+</div>
+
+</div>
+
+<script>
+const SAMPLE_A = "我最开始是朋友拉我去的，当时觉得就是凑个热闹。后来去了几次，慢慢认识了几个人，大家见面都会聊最近在读什么，我觉得挺自在的。有一次我分享了自己的看法，没人反驳，反而有人说我也有同感，那一刻我感觉自己真的属于这里。不过后来群里组织活动越来越频繁，我有点跟不上，看到别人每次都到，我会怀疑自己是不是不够投入。我家里人不太理解，觉得我花这个时间不如休息。";
+
+const DIMS = {
+  '身份转变': ['变成','身份','以前','现在','习惯','不一样','属于','开始','后来','不再是'],
+  '群体认同': ['我们','大家','群里','一起','圈子','融入','属于','同伴','成员','认可','同感'],
+  '意义建构': ['意义','认为','重要','价值','为什么','原因','为了','感觉自己'],
+  '同辈比较': ['别人','比较','差距','跟不上','怀疑','每次','比','不够'],
+  '外部冲突': ['家人','父母','妈妈','爸爸','不理解','反对','觉得我','学业','工作'],
+  '情绪感受': ['焦虑','开心','满足','自在','自豪','矛盾','纠结','压力','怀疑','不舒服'],
+  '行为事实': ['每次','一周','每天','分钟','参加','去了','做了','几次','次数']
+};
+
+const EMOTION = {
+  '矛盾 / 纠结': ['明明知道','但','虽然','不过','又','停不下来','有点'],
+  '焦虑 / 压力': ['焦虑','压力','担心','怕','紧张','跟不上','怀疑'],
+  '满足 / 自在': ['自在','开心','满足','自豪','属于','同感'],
+  '防御 / 辩解': ['其实不是','凭什么','我觉得','又不','不如']
+};
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function count(text,k){return text.split(k).length-1;}
+function copyBtn(targetId){
+  return '<div class="btn-row"><button data-copy="'+targetId+'">复制结果</button></div>';
+}
+
+function runA(){
+  const text=document.getElementById('a-input').value.trim();
+  const out=document.getElementById('a-out');
+  if(text.length<30){alert('请粘贴至少 30 个字的访谈原话');return;}
+  const sentences=text.split(/[。！？!?；;]/).map(s=>s.trim()).filter(s=>s.length>4);
+  const scores={};
+  Object.keys(DIMS).forEach(d=>{
+    scores[d]=0;
+    DIMS[d].forEach(k=>{scores[d]+=count(text,k);});
+  });
+  const ranked=Object.entries(scores).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>0);
+  const hits=ranked.slice(0,4);
+  let emo='中性 / 未识别';let emoScore=0;
+  Object.keys(EMOTION).forEach(e=>{
+    let s=0;EMOTION[e].forEach(k=>{s+=count(text,k);});
+    if(s>emoScore){emoScore=s;emo=e;}
+  });
+  const keyQuotes=sentences.slice(0,3).map(s=>'<div class="quote">“'+esc(s)+'”</div>').join('');
+  const dimTags=hits.length
+    ? hits.map(h=>'<span class="tag">'+esc(h[0])+' ×'+h[1]+'</span>').join('')
+    : '<span class="tag">未命中预设线索，建议通读后人工标记</span>';
+  const focus=hits.length?hits[0][0]:'这段经历';
+  const questions=[
+    '你刚刚提到「'+focus+'」，能讲讲这是从什么时候开始的吗？',
+    '如果让你用一个词形容现在的状态，你会选什么？为什么？',
+    '有没有哪一刻，让你觉得这件事和你原来的想法不一样？'
+  ];
+  out.innerHTML=
+    '<div class="out-head"><strong>结构化笔记</strong></div>'+
+    '<div class="block"><h3>核心观点（首句摘录）</h3><p>'+esc(sentences[0]||text.slice(0,50))+'</p></div>'+
+    '<div class="block"><h3>关键表述（逐字引文）</h3>'+keyQuotes+'</div>'+
+    '<div class="block"><h3>认同线索识别</h3><p>'+dimTags+'</p><p style="font-size:13px;color:var(--muted);margin-top:8px;">基于关键词命中初筛，仍需结合语境人工判断。</p></div>'+
+    '<div class="block"><h3>情绪线索</h3><p>'+esc(emo)+'</p></div>'+
+    '<div class="block"><h3>追问建议</h3><ul>'+questions.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ul></div>'+
+    '<div class="reminder"><h3>访谈员提醒</h3>原话尽量逐字记录；注意反讽与自嘲，不要直接当作负面情绪；涉及体重、收入、家庭等隐私时不追问具体数字；对方沉默时留白，不要急着补话。</div>'+
+    copyBtn('a-out-data');
+  out.insertAdjacentHTML('beforeend','<div id="a-out-data" hidden>'+esc(out.innerText||'')+'</div>');
+  out.classList.add('show');
+  bindCopy();
+  out.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function makeQ(topic,who){
+  const t=esc(topic), w=esc(who);
+  return [
+    {n:'暖场 · 建立信任',items:[
+      {q:'你是什么时候开始接触'+t+'的？当时是怎么想到的？',f:'如果回答含糊，可追问：有没有一个具体的契机？'},
+      {q:'在接触之前，你对'+t+'有什么印象？',f:'如果回答“没什么印象”，可追问：现在和之前最大的不同是什么？'}
+    ]},
+    {n:'行为事实 · 可验证的细节',items:[
+      {q:'一般来说，你多久会做一次和'+t+'相关的事？',f:'如果回答“说不清”，可追问：上周做了几次？每次大概多久？'},
+      {q:'通常是自己一个人，还是和别人一起？',f:'如果回答“都有”，可追问：两种情况你更喜欢哪一种？为什么？'}
+    ]},
+    {n:'意义与认同 · 核心层',items:[
+      {q:'对你来说，'+t+'意味着什么？',f:'如果回答抽象，可追问：能举一个具体的例子吗？'},
+      {q:'从刚开始到现在，你对自己的看法有什么变化？',f:'如果回答“没变化”，可追问：那为什么一直在做？'},
+      {q:'你觉得做这件事的人和不做的人，有什么区别？',f:'如果回答“没区别”，可追问：那你怎么看别人对你的评价？'}
+    ]},
+    {n:'张力与深挖 · 找到矛盾',items:[
+      {q:'有没有什么时候，'+t+'让你觉得有压力或为难？',f:'如果回答“没有”，可追问：有没有哪一刻想过停下？'},
+      {q:'身边的人怎么看这件事？你在意他们的看法吗？',f:'如果提到家人，可追问：他们具体说过什么？'},
+      {q:'作为'+w+'，你觉得这件事有没有你不太认同的地方？',f:'如果回答“没有”，可追问：有没有哪条规则你觉得没必要？'}
+    ]},
+    {n:'收尾 · 留白与滚雪球',items:[
+      {q:'还有什么我没问到、但你觉得重要的吗？',f:'留给对方补充，不要急着接话'},
+      {q:'身边有没有和你情况不同的人，可以推荐我聊聊？',f:'记录推荐方式，用于滚雪球抽样'}
+    ]}
+  ];
+}
+
+function runB(){
+  const topic=document.getElementById('b-topic').value.trim();
+  const who=document.getElementById('b-who').value;
+  const mins=document.getElementById('b-time').value;
+  const out=document.getElementById('b-out');
+  if(!topic){alert('请先填写研究主题（生成提纲前必须确认研究场景）');return;}
+  const layers=makeQ(topic,who);
+  const total=layers.reduce((a,l)=>a+l.items.length,0);
+  let html='<div class="out-head"><strong>访谈提纲 · '+esc(total)+' 个主问题</strong></div>'+
+    '<div class="block"><h3>场景确认</h3><p>研究主题：'+esc(topic)+' ｜ 受访者：'+esc(who)+' ｜ 时长：'+mins+' 分钟</p></div>';
+  layers.forEach((l,i)=>{
+    html+='<div class="qlayer"><h4>第 '+(i+1)+' 层 · '+l.n+'</h4><ol>'+
+      l.items.map(it=>'<li>'+esc(it.q)+'<div class="follow">↳ '+esc(it.f)+'</div></li>').join('')+'</ol></div>';
+  });
+  html+='<div class="reminder"><h3>访谈员提醒</h3>避免引导性提问；一道题只问一件事；按受访者的经验阶段调整用词；注意自嘲与反讽，不要直接当作负面情绪；对方沉默时留白。</div>'+
+    copyBtn('b-out-data');
+  out.innerHTML=html;
+  const plain=['研究主题：'+topic+' ｜ 受访者：'+who+' ｜ 时长：'+mins+' 分钟']
+    .concat(layers.map((l,i)=>'第'+(i+1)+'层 · '+l.n+'\n'+l.items.map((it,j)=>(j+1)+'. '+it.q+'\n   ↳ '+it.f).join('\n'))).join('\n\n');
+  out.insertAdjacentHTML('beforeend','<div id="b-out-data" hidden>'+esc(plain)+'</div>');
+  out.classList.add('show');
+  bindCopy();
+  out.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function bindCopy(){
+  document.querySelectorAll('[data-copy]').forEach(b=>{
+    b.onclick=function(){
+      const src=document.getElementById(this.getAttribute('data-copy'));
+      if(!src)return;
+      const text=src.textContent;
+      if(navigator.clipboard&&window.isSecureContext){
+        navigator.clipboard.writeText(text).then(()=>{this.textContent='已复制';setTimeout(()=>{this.textContent='复制结果';},1600);});
+      }else{
+        const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);
+        ta.select();try{document.execCommand('copy');this.textContent='已复制';setTimeout(()=>{this.textContent='复制结果';},1600);}catch(e){alert('复制失败，请手动选中文本复制');}
+        document.body.removeChild(ta);
+      }
+    };
+  });
+}
+
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('p-'+b.dataset.p).classList.add('active');
+}));
+document.getElementById('a-sample').onclick=()=>{document.getElementById('a-input').value=SAMPLE_A;};
+document.getElementById('a-run').onclick=runA;
+document.getElementById('b-sample').onclick=()=>{document.getElementById('b-topic').value='大学生参与社区志愿服务的动机';};
+document.getElementById('b-run').onclick=runB;
+</script>
+</body>
+</html>
